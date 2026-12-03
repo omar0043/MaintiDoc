@@ -1,0 +1,28 @@
+[project]
+name = "maintidoc"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Omar Zouitina", email = "omarzouitina2000@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "llama-index>=0.14.26",
+    "llama-index-embeddings-huggingface>=0.9.0",
+    "llama-index-readers-file>=0.8.0",
+    "llama-index-vector-stores-postgres>=0.10.0",
+    "pillow>=13.0.0",
+    "pymupdf>=2.2",
+    "pypdf>=6.21.4",
+    "python-dotenv>=1.2.4",
+    "sentence-transformers>=6.3.0",
+    "streamlit>=1.68.0",
+]
+
+[project.scripts]
+maintidoc = "maintidoc:main"
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
