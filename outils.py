@@ -56,6 +56,19 @@ def charger_clip():
         "sentence-transformers/clip-ViT-B-32"
     )
 
+LEGENDES = {
+    "page_3_image_0.png":
+        "Figure 1 - Architecture complète du Transformer, encodeur et décodeur. Page 3.",
+
+    "page_4_image_0.png":
+        "Figure 2 - Multi-Head Attention. Page 4.",
+
+    "page_4_image_1.png":
+        "Figure 2 - Scaled Dot-Product Attention. Page 4.",
+
+    "page_9_schema_0.png":
+        "Tableau 3 - Variations du modèle Transformer. Page 9."
+}
 
 @tool
 def rechercher_images(question: str) -> str:
@@ -82,7 +95,7 @@ def rechercher_images(question: str) -> str:
                 SELECT image, page
                 FROM maintidoc_images
                 ORDER BY embedding <=> %s::vector
-                LIMIT 2
+                LIMIT 4
             """, (str(embedding),))
 
             resultats = cur.fetchall()
@@ -98,7 +111,9 @@ def rechercher_images(question: str) -> str:
     }
 
     return "\n\n".join(
-        f"Image : {image} | Page : {page}\n"
-        f"{mapping.get(image, '')}"
+        f"Image : {image}\n"
+        f"Page : {page}\n"
+        f"Référence vérifiée : {LEGENDES.get(image, 'Non renseignée')}\n"
+        f"Description automatique : {mapping.get(image, '')}"
         for image, page in resultats
     )

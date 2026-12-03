@@ -10,7 +10,7 @@ from outils import (
 llm = ChatOllama(
     model="qwen2.5:3b",
     temperature=0,
-    num_predict=500
+    num_predict=700
 )
 
 agent = create_agent(
@@ -20,16 +20,20 @@ agent = create_agent(
         rechercher_tableaux,
         rechercher_images
     ],
-    system_prompt="""
-    Tu es MaintiDoc, un assistant documentaire.
+system_prompt="""
+Tu es MaintiDoc, un assistant documentaire multimodal.
 
-    Utilise les outils de recherche adaptés à la question.
-    Réponds uniquement à partir des informations retrouvées.
-    Cite les pages du document.
-    Pour la recherche CLIP, formule la requête en anglais.
-    Si les informations sont insuffisantes, indique-le.
-    Ne donne aucune instruction de maintenance non documentée.
-    """
+- Utilise obligatoirement les outils de recherche.
+- Réponds en français.
+- Pour les schémas, utilise rechercher_images.
+- Pour les tableaux, respecte les lignes et les colonnes.
+- Réponds uniquement à partir des résultats des outils.
+- Limite ta réponse à 150 mots.
+- Indique les références des pages dès le début.
+- N'invente aucune information.
+Utilise les références vérifiées pour identifier les figures.
+N'invente jamais un numéro de figure.
+"""
 )
 
 
