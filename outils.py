@@ -1,0 +1,104 @@
+import os
+import json
+import psycopg2
+
+from functools import lru_cache
+from langchain_core.tools import tool
+from llama_index.core.vector_stores import (
+    MetadataFilter,
+    MetadataFilters
+)
+from sentence_transformers import SentenceTransformer
+
+from rag import index, BASE
+
+
+def rechercher(question, type_document):
+
+    filters = MetadataFilters(
+        filters=[
+            MetadataFilter(
+                key="type",
+                value=type_document
+            )
+        ]
+    )
+
+    retriever = index.as_retriever(
+        similarity_top_k=3,
+        filters=filters
+    )
+
+    resultats = retriever.retrieve(question)
+
+    return "\n\n".join(
+        f"Page {r.node.metadata['page']}\n"
+        f"{r.node.get_content()}"
+        for r in resultats
+    )
+
+
+@tool
+def rechercher_texte(question: str) -> str:
+    """Recherche les passages textuels pertinents du PDF."""
+    return rechercher(question, "text")
+
+
+@tool
+def rechercher_tableaux(question: str) -> str:
+    """Recherche les tableaux pertinents du PDF."""
+    return rechercher(question, "table")
+
+
+@lru_cache(maxsize=1)
+def charger_clip():
+    return SentenceTransformer(
+        "sentence-transformers/clip-ViT-B-32"
+    )
+
+
+@tool
+def rechercher_images(question: str) -> str:
+    """Recherche des images avec CLIP à partir d'une question en anglais."""
+
+    model = charger_clip()
+
+    embedding = model.encode(
+        question,
+        normalize_embeddings=True
+    ).tolist()
+
+    with psycopg2.connect(
+        host=os.environ["DB_HOST"],
+        port=os.environ["DB_PORT"],
+        dbname=os.environ["DB_NAME"],
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"]
+    ) as conn:
+
+        with conn.cursor() as cur:
+
+            cur.execute("""
+                SELECT image, page
+                FROM maintidoc_images
+                ORDER BY embedding <=> %s::vector
+                LIMIT 2
+            """, (str(embedding),))
+
+            resultats = cur.fetchall()
+
+    descriptions = json.loads(
+        (BASE / "extracted/descriptions_images.json")
+        .read_text(encoding="utf-8")
+    )
+
+    mapping = {
+        item["image"]: item["description"]
+        for item in descriptions
+    }
+
+    return "\n\n".join(
+        f"Image : {image} | Page : {page}\n"
+        f"{mapping.get(image, '')}"
+        for image, page in resultats
+    )
