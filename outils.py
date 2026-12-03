@@ -1,3 +1,4 @@
+import csv
 import os
 import json
 import psycopg2
@@ -46,9 +47,51 @@ def rechercher_texte(question: str) -> str:
 
 @tool
 def rechercher_tableaux(question: str) -> str:
-    """Recherche les tableaux pertinents du PDF."""
-    return rechercher(question, "table")
+    """Recherche les valeurs numériques dans les tableaux du PDF."""
 
+    if "bleu" in question.lower():
+
+        for fichier in (BASE / "extracted/tables").glob("*.csv"):
+
+            with fichier.open(encoding="utf-8", newline="") as f:
+                lignes = list(csv.reader(f))
+
+            if not lignes:
+                continue
+
+            entete = " ".join(lignes[0])
+
+            if "EN-DE" not in entete or "EN-FR" not in entete:
+                continue
+
+            for ligne in lignes[1:]:
+
+                if len(ligne) < 3:
+                    continue
+
+                if "Transformer (base model)" in ligne[0]:
+
+                    modeles = ligne[0].splitlines()
+                    en_de = ligne[1].splitlines()
+                    en_fr = ligne[2].splitlines()
+
+                    if len(modeles) == len(en_de) == len(en_fr):
+                        page = fichier.stem.split("_")[1]
+
+                        resultat = [
+                            f"Source : page {page}",
+                            "| Modèle | BLEU EN-DE | BLEU EN-FR |",
+                            "|---|---|---|"
+                        ]
+
+                        for modele, de, fr in zip(modeles, en_de, en_fr):
+                            resultat.append(
+                                f"| {modele} | {de} | {fr} |"
+                            )
+
+                        return "\n".join(resultat)
+
+    return rechercher(question, "table")
 
 @lru_cache(maxsize=1)
 def charger_clip():
