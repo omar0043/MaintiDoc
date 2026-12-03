@@ -1482,6 +1482,7 @@ dependencies = [
     { name = "llama-index-embeddings-huggingface" },
     { name = "llama-index-readers-file" },
     { name = "llama-index-vector-stores-postgres" },
+    { name = "ollama" },
     { name = "pillow" },
     { name = "pymupdf" },
     { name = "pypdf" },
@@ -1496,6 +1497,7 @@ requires-dist = [
     { name = "llama-index-embeddings-huggingface", specifier = ">=0.9.0" },
     { name = "llama-index-readers-file", specifier = ">=0.8.0" },
     { name = "llama-index-vector-stores-postgres", specifier = ">=0.10.0" },
+    { name = "ollama", specifier = ">=0.6.4" },
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "pymupdf", specifier = ">=2.2" },
     { name = "pypdf", specifier = ">=6.21.4" },
@@ -2230,6 +2232,19 @@ source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/49/ee/16bde09927e7ffacd50b117cd7d1dc764d145f03249fc41fdf6dfba3301f/nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:968ce72baee2a01791c7d3254000eac81f24677b0b91c62d21b449a1f309c245", size = 153463, upload-time = "2026-07-16T09:41:23.242Z" },
     { url = "https://files.pythonhosted.org/packages/52/5f/74e2d29240de30a971d59ca20f4a3c4f2720cd49752809eeb4177d385c2c/nvidia_nvtx-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1c6ae1be92fba569dd271f7b9b3056f99f5642726dc6c53d1b93ae4110c398fb", size = 154292, upload-time = "2026-07-16T09:40:53.791Z" },
+]
+
+[[package]]
+name = "ollama"
+version = "0.6.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "httpx" },
+    { name = "pydantic" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/1d/c7/1e6df27a59dac4c51132c2bcf4fd6dea5459c1c3d82555da1ca21498ce87/ollama-0.6.4.tar.gz", hash = "sha256:7ebaf0f33155fb8386a08706e9ff24b0d05a31084300e57a8cc6f96f1e0cf0b6", size = 59987, upload-time = "2026-12-01T18:50:48.469Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d8/52/f7c2a6d544af62af71061edda557ab4df6d5bc36ba97a5642c99e84be84e/ollama-0.6.4-py3-none-any.whl", hash = "sha256:6e872dd8265841896c8db5c48509ce2b7eacc825ba09e2c973d5936be6fbc622", size = 16943, upload-time = "2026-12-01T18:50:47.276Z" },
 ]
 
 [[package]]
