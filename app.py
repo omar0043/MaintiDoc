@@ -48,7 +48,7 @@ if pdf_upload is not None:
                 )
 
                 st.session_state.agent_document = (
-                    creer_agent_document(index)
+                    creer_agent_document(index, stats["image_store"])
                 )
 
                 st.session_state.stats = stats

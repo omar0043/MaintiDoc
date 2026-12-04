@@ -3,18 +3,24 @@ import uuid
 import ollama
 import pymupdf
 
+from io import BytesIO
+from PIL import Image
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+from llama_index.core.schema import TextNode
 from llama_index.readers.file import PDFReader
 from llama_index.core import Document, VectorStoreIndex, StorageContext
 from llama_index.vector_stores.postgres import PGVectorStore
 
+from outils import charger_clip
 from rag import embed_model
 
 
 def indexer_pdf(contenu: bytes, nom: str):
 
     documents = []
+    images_clip = []
     nb_images = 0
     nb_tables = 0
 
@@ -71,19 +77,28 @@ def indexer_pdf(contenu: bytes, nom: str):
                         dpi=96
                     ).tobytes("png")
 
-                    print(f"Analyse image {nb_images + 1} - Page {numero}", flush=True)
+                    print(
+                        f"Analyse image {nb_images + 1} - Page {numero}",
+                        flush=True
+                    )
 
                     response = ollama.Client(timeout=120).chat(
                         model="qwen2.5vl:3b",
                         messages=[{
                             "role": "user",
-                        "content": "Décris le contenu de cette image.",
-                        "images": [image],
-                    }],
-                   )
+                            "content": "Décris cette image en français en 50 mots maximum.",
+                            "images": [image]
+                        }],
+                        options={
+                            "num_predict": 100,
+                            "temperature": 0
+                        }
+                    )
+
+                    description = response.message.content
 
                     documents.append(Document(
-                        text=response.message.content,
+                        text=description,
                         metadata={
                             "source": nom,
                             "page": numero,
@@ -91,9 +106,29 @@ def indexer_pdf(contenu: bytes, nom: str):
                         }
                     ))
 
+                    # Génération de l'embedding CLIP
+                    with Image.open(BytesIO(image)) as img:
+
+                        vecteur = charger_clip().encode(
+                            img.convert("RGB"),
+                            normalize_embeddings=True
+                        ).tolist()
+
+                    images_clip.append(
+                        TextNode(
+                            text=description,
+                            embedding=vecteur,
+                            metadata={
+                                "source": nom,
+                                "page": numero,
+                                "type": "image"
+                            }
+                        )
+                    )
+
                     nb_images += 1
 
-    # Index indépendant pour chaque PDF importé
+    # Stockage des embeddings textuels
     vector_store = PGVectorStore.from_params(
         database=os.environ["DB_NAME"],
         host=os.environ["DB_HOST"],
@@ -112,8 +147,26 @@ def indexer_pdf(contenu: bytes, nom: str):
         embed_model=embed_model
     )
 
+    # Stockage des embeddings CLIP
+    image_store = PGVectorStore.from_params(
+        database=os.environ["DB_NAME"],
+        host=os.environ["DB_HOST"],
+        password=os.environ["DB_PASSWORD"],
+        port=int(os.environ["DB_PORT"]),
+        user=os.environ["DB_USER"],
+        table_name="images_" + uuid.uuid4().hex,
+        embed_dim=512
+    )
+
+    if images_clip:
+        image_store.add(images_clip)
+
+    print("Indexation terminée !")
+    print("Images CLIP :", len(images_clip))
+
     return index, {
         "pages": len(pages),
         "images": nb_images,
-        "tables": nb_tables
+        "tables": nb_tables,
+        "image_store": image_store if images_clip else None
     }
