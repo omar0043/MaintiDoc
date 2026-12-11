@@ -12,6 +12,7 @@ from llama_index.core.vector_stores import (
 from sentence_transformers import SentenceTransformer
 
 from rag import index, BASE
+from reranker import reranker
 
 
 def rechercher(question, type_document):
@@ -25,17 +26,29 @@ def rechercher(question, type_document):
         ]
     )
 
+    # Récupération des 10 passages candidats
     retriever = index.as_retriever(
-        similarity_top_k=3,
+        similarity_top_k=10,
         filters=filters
     )
 
     resultats = retriever.retrieve(question)
 
-    return "\n\n".join(
+    passages = [
         f"Page {r.node.metadata['page']}\n"
         f"{r.node.get_content()}"
         for r in resultats
+    ]
+
+    # Reclassement et sélection des 3 meilleurs
+    resultats_classes = reranker(
+        question,
+        passages,
+        top_k=3
+    )
+
+    return "\n\n".join(
+        passage for passage, score in resultats_classes
     )
 
 

@@ -10,3 +10,9 @@ wheels/
 .venv
 
 .env
+
+models/
+data/maintenance/
+dataset/*
+!dataset/resultats_evaluation.csv
+!dataset/MaintiDoc_methode_controle.txt

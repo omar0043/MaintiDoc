@@ -1,0 +1,26 @@
+MaintiDoc — Contrôle du jeu de données d’adaptation
+Étape 2 : 800 à 1 500 exemples vérifiés (feuille de route, page 2).
+
+Nombre de couples question-passage : 861
+Questions distinctes : 108
+Passages distincts : 233
+Documents source : 32
+Labels 1 : 116
+Labels 0 : 745
+Relecture sémantique ou contrôle Qwen conservé : 204
+Négatifs avec contrôle d’accord automatique : 86
+Négatifs avec contrôle thématique automatique : 571
+Positifs assortis d’une preuve textuelle explicite : 71
+Labels humains d’origine conservés dans des champs séparés : 27
+
+Méthode
+1. Les 250 questions candidates ont été rapprochées de leurs passages sources par identifiant, texte, document et page : 250 correspondances exactes. Le fichier des questions ne contenait pas de champ de preuve.
+2. Les relectures antérieures ont été réutilisées et les questions ambiguës reformulées. 70 positifs supplémentaires ont été sélectionnés à partir de preuves lues dans les passages et contrôlées par recherche textuelle après normalisation.
+3. Les négatifs déjà relus ont été conservés lorsque le sens de la question a été maintenu. Des négatifs issus des candidats initiaux ont été ajoutés lorsqu’il existe un accord avec le reranker (score <= -1). Les autres négatifs proviennent de passages relus sur des sujets différents, avec exclusion des familles thématiques communes, contrôle du recoupement lexical et de la similarité avec les positifs. Les seuils sont des heuristiques, pas une mesure de précision.
+4. Les couples sont distincts, les références aux passages d’origine sont conservées, et chaque groupe possède au moins un positif et un négatif. Aucune référence ni aucun passage n’a été inventé. Les annotations humaines d’origine restent aussi dans le fichier initial.
+
+Limites
+Il s’agit d’un jeu candidat contrôlé par une méthode semi-automatique, non d’un jeu intégralement validé manuellement ou par un expert. Les négatifs thématiques peuvent être faciles et les labels automatiques doivent être distingués des relectures.
+Les annotations automatiques ne doivent pas servir seules de vérité terrain pour démontrer un gain face au reranker initial. Construire un ensemble d’évaluation indépendant, sans recouvrement de questions ni de passages, avant de mesurer nDCG@5 et MRR@10.
+Le statut de droits des documents est encore « a_verifier » dans les données fournies. Ne pas publier les passages tant que l’autorisation n’a pas été établie.
+Le professeur fixe un volume d’exemples vérifiés; sa feuille de route ne précise pas la méthode de vérification. Ce document décrit la méthode réellement employée, sans préjuger de son acceptation par l’enseignant.
