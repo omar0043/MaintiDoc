@@ -1,9 +1,13 @@
+
+import os
+import uuid
 import hashlib
 import streamlit as st
 import ollama
 
 from io import BytesIO
 from PIL import Image, ImageOps
+from langgraph.types import Command
 
 from agent_rag import (
     agent,
@@ -13,18 +17,410 @@ from agent_rag import (
 
 from ingestion import indexer_pdf
 
+from workflow_maintenance import (
+    graph,
+    consulter_maintenance,
+    creer_jeton_approbation
+)
+
 
 st.set_page_config(
-    page_title="MaintiDoc V2",
+    page_title="MaintiDoc V3",
     page_icon="🛠️",
     layout="wide"
 )
 
-st.title("🛠️ MaintiDoc V2")
-st.subheader("Assistant documentaire multimodal")
+st.title("🛠️ MaintiDoc V3")
+st.subheader("Assistant intelligent de maintenance industrielle")
 
 
-# Analyse des photographies avec Qwen Vision
+# ==================================================
+# SÉLECTION DU MODE
+# ==================================================
+
+mode = st.sidebar.radio(
+    "Mode de fonctionnement",
+    [
+        "📚 Assistant documentaire",
+        "🔧 Gestion de maintenance MCP"
+    ]
+)
+
+st.sidebar.divider()
+
+
+# ==================================================
+# PARTIE 3 : LANGGRAPH ET MCP
+# ==================================================
+
+def afficher_maintenance():
+
+    st.header("🔧 Gestion de maintenance")
+
+    utilisateur = os.getenv("MAINTIDOC_USER_ID", "")
+    role = os.getenv("MAINTIDOC_ROLE", "")
+
+    equipements = [
+        item.strip()
+        for item in os.getenv(
+            "MAINTIDOC_EQUIPMENT_IDS", ""
+        ).split(",")
+        if item.strip()
+    ]
+
+    if not utilisateur or not role or not equipements:
+
+        st.error(
+            "Configuration MCP manquante. "
+            "Vérifie les variables d'environnement."
+        )
+
+        return
+
+    st.sidebar.write(f"Utilisateur : {utilisateur}")
+    st.sidebar.write(f"Rôle : {role}")
+
+    for cle in [
+        "maintenance_en_attente",
+        "maintenance_consultation",
+        "maintenance_resultat"
+    ]:
+
+        if cle not in st.session_state:
+            st.session_state[cle] = None
+
+    identite = (utilisateur, role)
+
+    if st.session_state.get(
+        "maintenance_identite"
+    ) != identite:
+
+        st.session_state.maintenance_identite = identite
+        st.session_state.maintenance_en_attente = None
+        st.session_state.maintenance_consultation = None
+        st.session_state.maintenance_resultat = None
+
+    attente = st.session_state.maintenance_en_attente
+
+    if not attente:
+
+        equipment_id = st.selectbox(
+            "Sélectionner un équipement",
+            equipements
+        )
+
+        demande = st.text_area(
+            "Décrire le problème rencontré",
+            placeholder=(
+                "Exemple : bruit inhabituel constaté "
+                "sur la pompe PUMP-001."
+            ),
+            max_chars=1000
+        )
+
+        col1, col2 = st.columns(2)
+
+        consulter = col1.button(
+            "Consulter l'équipement"
+        )
+
+        generer = col2.button(
+            "Générer un brouillon",
+            disabled=role != "technicien"
+        )
+
+        if consulter:
+
+            try:
+
+                with st.spinner(
+                    "Consultation du serveur MCP..."
+                ):
+
+                    donnees = consulter_maintenance({
+                        "equipment_id": equipment_id
+                    })
+
+                st.session_state.maintenance_consultation = {
+                    "equipment_id": equipment_id,
+                    **donnees
+                }
+
+                st.session_state.maintenance_resultat = None
+
+            except Exception as e:
+
+                st.error(f"Erreur MCP : {e}")
+
+        if generer:
+
+            if not demande.strip():
+
+                st.warning("Décris le problème rencontré.")
+
+            else:
+
+                try:
+
+                    config = {
+                        "configurable": {
+                            "thread_id": uuid.uuid4().hex
+                        }
+                    }
+
+                    with st.spinner(
+                        "Consultation MCP et génération du brouillon..."
+                    ):
+
+                        resultat = graph.invoke(
+                            {
+                                "equipment_id": equipment_id,
+                                "demande": demande.strip(),
+                                "utilisateur": utilisateur
+                            },
+                            config=config
+                        )
+
+                    interruption = resultat[
+                        "__interrupt__"
+                    ][0]
+
+                    st.session_state.maintenance_consultation = {
+                        "equipment_id": equipment_id,
+                        "historique": resultat.get(
+                            "historique", []
+                        ),
+                        "tickets_ouverts": resultat.get(
+                            "tickets_ouverts", []
+                        )
+                    }
+
+                    st.session_state.maintenance_en_attente = {
+                        "config": config,
+                        "brouillon": interruption.value[
+                            "brouillon"
+                        ],
+                        "utilisateur": utilisateur
+                    }
+
+                    st.session_state.maintenance_resultat = None
+
+                    st.rerun()
+
+                except Exception as e:
+
+                    st.error(
+                        f"Erreur du workflow : {e}"
+                    )
+
+    # Affichage des données du serveur MCP
+
+    consultation = (
+        st.session_state.maintenance_consultation
+    )
+
+    if consultation:
+
+        st.subheader(
+            "Équipement : "
+            + consultation["equipment_id"]
+        )
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            st.subheader("📋 Historique")
+
+            historique = consultation["historique"]
+
+            if historique:
+
+                for item in historique:
+
+                    st.write(
+                        f"**{item['date']}** — "
+                        f"{item['intervention']}"
+                    )
+
+            else:
+
+                st.info("Aucune intervention enregistrée.")
+
+        with col2:
+
+            st.subheader("🎫 Tickets ouverts")
+
+            tickets = consultation["tickets_ouverts"]
+
+            if tickets:
+
+                for ticket in tickets:
+
+                    with st.expander(
+                        ticket["id"] + " — " + ticket["title"]
+                    ):
+
+                        st.write(ticket["description"])
+                        st.caption(ticket["statut"])
+
+            else:
+
+                st.info("Aucun ticket ouvert.")
+
+    # Validation humaine
+
+    attente = st.session_state.maintenance_en_attente
+
+    if attente:
+
+        st.divider()
+        st.subheader("📝 Brouillon du ticket")
+
+        brouillon = attente["brouillon"]
+
+        st.warning(
+            "Validation humaine obligatoire. "
+            "Ce ticket n'a pas encore été créé."
+        )
+
+        st.write(
+            "**Équipement :**",
+            brouillon["equipment_id"]
+        )
+
+        st.write(
+            "**Titre :**",
+            brouillon["title"]
+        )
+
+        st.write(
+            "**Description :**",
+            brouillon["description"]
+        )
+
+        confirmation = st.checkbox(
+            "J'ai vérifié le contenu de ce ticket.",
+            key=(
+                "confirmation_"
+                + attente["config"]["configurable"]["thread_id"]
+            )
+        )
+
+        col1, col2 = st.columns(2)
+
+        approuver = col1.button(
+            "✅ Approuver et créer",
+            type="primary",
+            disabled=(
+                not confirmation
+                or role != "technicien"
+                or utilisateur != attente["utilisateur"]
+                or brouillon["equipment_id"] not in equipements
+            )
+        )
+
+        refuser = col2.button(
+            "❌ Refuser le ticket"
+        )
+
+        if approuver or refuser:
+
+            try:
+
+                if approuver:
+
+                    decision = {
+                        "approval_token":
+                            creer_jeton_approbation(brouillon)
+                    }
+
+                else:
+
+                    decision = {"refus": True}
+
+                with st.spinner(
+                    "Reprise du workflow LangGraph..."
+                ):
+
+                    resultat = graph.invoke(
+                        Command(resume=decision),
+                        config=attente["config"]
+                    )
+
+                st.session_state.maintenance_resultat = (
+                    resultat["resultat_ticket"]
+                )
+
+                st.session_state.maintenance_en_attente = None
+
+                # Évite d'afficher une liste de tickets périmée.
+                st.session_state.maintenance_consultation = None
+
+                st.rerun()
+
+            except Exception as e:
+
+                st.session_state.maintenance_en_attente = None
+                st.session_state.maintenance_consultation = None
+
+                st.session_state.maintenance_resultat = {
+                    "statut": "erreur",
+                    "message": str(e)
+                }
+
+                st.rerun()
+
+    # Résultat final
+
+    resultat = st.session_state.maintenance_resultat
+
+    if resultat:
+
+        statut = resultat.get("statut")
+
+        if statut == "cree":
+
+            st.success("Ticket créé avec succès !")
+            st.write("Identifiant :", resultat["ticket_id"])
+
+        elif statut == "annule":
+
+            st.info("Ticket refusé. Aucune création effectuée.")
+
+        elif statut == "deja_existant":
+
+            st.warning("Ticket déjà existant. Aucun doublon créé.")
+            st.write("Identifiant :", resultat.get("ticket_id"))
+
+        else:
+
+            st.error(
+                "Le workflow n'a pas pu être confirmé. "
+                "Consulte les tickets avant toute nouvelle tentative."
+            )
+
+        if st.button("Nouvelle demande"):
+
+            st.session_state.maintenance_resultat = None
+            st.session_state.maintenance_consultation = None
+
+            st.rerun()
+
+
+if mode == "🔧 Gestion de maintenance MCP":
+
+    afficher_maintenance()
+
+    st.stop()
+
+
+# ==================================================
+# PARTIES 1 ET 2 : RAG MULTIMODAL
+# ==================================================
+
+st.header("Assistant documentaire multimodal")
+
 
 def analyser_photo(contenu):
 
@@ -44,7 +440,7 @@ def analyser_photo(contenu):
         messages=[
             {
                 "role": "user",
-               "content": """
+                "content": """
 Analyse cet équipement industriel.
 
 Observe la forme du carter, les raccordements,
@@ -85,7 +481,7 @@ if "analyses_photos" not in st.session_state:
     st.session_state.analyses_photos = {}
 
 
-# Gestion des documents PDF
+# Gestion des PDF
 
 st.sidebar.header("📚 Documents")
 
@@ -97,12 +493,13 @@ pdf_upload = st.sidebar.file_uploader(
 if pdf_upload is not None:
 
     contenu = pdf_upload.getvalue()
-
     pdf_id = hashlib.sha256(contenu).hexdigest()
 
     if st.sidebar.button("Indexer le document"):
 
-        with st.spinner("Extraction et indexation en cours..."):
+        with st.spinner(
+            "Extraction et indexation en cours..."
+        ):
 
             try:
 
@@ -142,7 +539,6 @@ if pdf_upload is not None:
 else:
 
     if st.session_state.pdf_id is not None:
-
         st.session_state.messages = []
 
     st.session_state.agent_document = None
@@ -157,7 +553,6 @@ else:
 # Importation des photographies
 
 st.sidebar.divider()
-
 st.sidebar.header("📷 Photographie")
 
 photo_upload = st.sidebar.file_uploader(
@@ -175,7 +570,10 @@ if photo_upload is not None:
 
     if len(photo_bytes) > 10 * 1024 * 1024:
 
-        st.sidebar.error("La photographie dépasse 10 Mo.")
+        st.sidebar.error(
+            "La photographie dépasse 10 Mo."
+        )
+
         photo_bytes = None
 
     else:
@@ -187,12 +585,11 @@ if photo_upload is not None:
         )
 
 
-# Gestion de la conversation
+# Conversation
 
 if st.sidebar.button("Nouvelle conversation"):
 
     st.session_state.messages = []
-
 
 for message in st.session_state.messages:
 
@@ -228,7 +625,6 @@ if question:
     with st.chat_message("user"):
 
         if photo_bytes:
-
             st.image(photo_bytes, width=300)
 
         st.write(question)
@@ -240,17 +636,19 @@ if question:
             description = None
             question_rag = question
 
-            # Analyse visuelle
-
             if photo_bytes:
 
                 photo_id = hashlib.sha256(
                     photo_bytes
                 ).hexdigest()
 
-                if photo_id not in st.session_state.analyses_photos:
+                if photo_id not in (
+                    st.session_state.analyses_photos
+                ):
 
-                    with st.spinner("Analyse de la photographie..."):
+                    with st.spinner(
+                        "Analyse de la photographie..."
+                    ):
 
                         description = analyser_photo(
                             photo_bytes
@@ -263,7 +661,9 @@ if question:
                 else:
 
                     description = (
-                        st.session_state.analyses_photos[photo_id]
+                        st.session_state.analyses_photos[
+                            photo_id
+                        ]
                     )
 
                 question_rag = f"""
@@ -273,16 +673,21 @@ Question du technicien :
 Observations visuelles non vérifiées :
 {description}
 
-Utilise ces observations pour rechercher les documents pertinents.
+Utilise ces observations pour rechercher
+les documents pertinents.
 
-Distingue les observations visuelles des informations documentaires.
-Ne présente pas les hypothèses comme des faits certains.
+Distingue les observations visuelles des
+informations documentaires.
+
+Ne présente pas les hypothèses comme
+des faits certains.
+
 Demande une clarification si nécessaire.
 """
 
-            # Recherche documentaire
-
-            with st.spinner("Recherche documentaire..."):
+            with st.spinner(
+                "Recherche documentaire..."
+            ):
 
                 if st.session_state.agent_document is not None:
 
