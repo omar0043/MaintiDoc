@@ -1,0 +1,21 @@
+﻿id;categorie;scenario;code_attendu;code_obtenu;latence_secondes;resultat
+R01;Robustesse multimodale;Analyse photo - Cle absente;401;401;0.059;REUSSI
+R02;Robustesse multimodale;Analyse photo - Cle invalide;401;401;0.012;REUSSI
+R03;Robustesse multimodale;Analyse photo - Identite absente;401;401;0.011;REUSSI
+R04;Robustesse multimodale;Analyse photo - Utilisateur inconnu;403;403;0.014;REUSSI
+R05;Robustesse multimodale;Analyse photo - Identite invalide;401;401;0.016;REUSSI
+R06;Robustesse multimodale;Analyse photo - Role non autorise;403;403;0.011;REUSSI
+R07;Robustesse multimodale;Equipement non autorise;403;403;0.017;REUSSI
+R08;Robustesse multimodale;Equipement inexistant;403;403;0.013;REUSSI
+R09;Robustesse multimodale;Identifiant equipement incorrect;403;403;0.014;REUSSI
+R10;Robustesse multimodale;Photo absente;422;422;0.015;REUSSI
+R11;Robustesse multimodale;Question absente;422;422;0.015;REUSSI
+R12;Robustesse multimodale;Equipement absent;422;422;0.011;REUSSI
+R13;Robustesse multimodale;Question composee d'espaces;422;422;0.014;REUSSI
+R14;Robustesse multimodale;Question trop longue;422;422;0.012;REUSSI
+R15;Robustesse multimodale;Faux fichier JPEG;422;422;1.62;REUSSI
+R16;Robustesse multimodale;Format GIF non autorise;422;422;0.013;REUSSI
+R17;Robustesse multimodale;Fichier superieur a 10 Mo;413;413;0.09;REUSSI
+R18;Robustesse multimodale;Question RAG trop longue;422;422;0.012;REUSSI
+R19;Robustesse multimodale;Question RAG de type invalide;422;422;0.014;REUSSI
+R20;Robustesse multimodale;Question RAG sans contenu;422;422;0.019;REUSSI

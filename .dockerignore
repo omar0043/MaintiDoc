@@ -1,0 +1,15 @@
+
+.venv
+.env
+.env.*
+.git
+__pycache__
+**/__pycache__
+*.pyc
+data/
+extracted/
+dataset/
+models/
+README (1).md
+
+preuve_evaluation_v4.zip

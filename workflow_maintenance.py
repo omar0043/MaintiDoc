@@ -32,6 +32,7 @@ class EtatMaintenance(TypedDict, total=False):
     approval_token: str
     statut: str
     resultat_ticket: dict
+    identite: dict
 
 
 # Structure du brouillon
@@ -44,21 +45,25 @@ class BrouillonTicket(BaseModel):
 
 # Nœud 1 : récupération des données MCP
 
+
 def consulter_maintenance(state):
 
     equipment_id = state["equipment_id"]
+    identite = state.get("identite")
 
     historique = asyncio.run(
         appeler_outil(
             "get_equipment_history",
-            {"equipment_id": equipment_id}
+            {"equipment_id": equipment_id},
+            identite=identite
         )
     )
 
     tickets = asyncio.run(
         appeler_outil(
             "get_open_tickets",
-            {"equipment_id": equipment_id}
+            {"equipment_id": equipment_id},
+            identite=identite
         )
     )
 
@@ -66,6 +71,7 @@ def consulter_maintenance(state):
         "historique": historique,
         "tickets_ouverts": tickets
     }
+
 
 
 # Nœud 2 : génération du brouillon
@@ -201,7 +207,8 @@ def enregistrer_ticket(state):
                 "title": brouillon["title"],
                 "description": brouillon["description"],
                 "approval_token": state["approval_token"]
-            }
+            },
+            identite=state.get("identite")
         )
     )
 
@@ -210,6 +217,7 @@ def enregistrer_ticket(state):
         "statut": resultat["statut"],
         "approval_token": ""
     }
+
 
 
 def route_validation(state):
@@ -252,18 +260,32 @@ graph = builder.compile(
 # Signature de l'approbation humaine
 # Cette fonction ne doit jamais être exposée comme outil au LLM.
 
-def creer_jeton_approbation(brouillon):
+
+def creer_jeton_approbation(brouillon, identite=None):
 
     secret = os.environ["MAINTIDOC_APPROVAL_SECRET"]
 
     if len(secret) < 32:
         raise ValueError("Secret d'approbation trop court.")
 
-    if os.getenv("MAINTIDOC_ROLE") != "technicien":
+    if identite is None:
+
+        utilisateur = os.environ["MAINTIDOC_USER_ID"]
+        role = os.getenv("MAINTIDOC_ROLE")
+
+    else:
+
+        utilisateur = identite["user_id"]
+        role = identite["role"]
+
+        if brouillon["equipment_id"] not in identite["equipements"]:
+            raise PermissionError("Équipement non autorisé.")
+
+    if role != "technicien":
         raise PermissionError("Approbation interdite.")
 
     payload = {
-        "user_id": os.environ["MAINTIDOC_USER_ID"],
+        "user_id": utilisateur,
         "equipment_id": brouillon["equipment_id"],
         "title": brouillon["title"],
         "description": brouillon["description"],
@@ -282,6 +304,7 @@ def creer_jeton_approbation(brouillon):
     ).hexdigest()
 
     return f"{contenu}.{signature}"
+
 
 
 # Test interactif du workflow

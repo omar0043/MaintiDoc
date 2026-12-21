@@ -1,0 +1,26 @@
+
+===== DEBUT =====
+maintidoc-telegram-1 CPU=0.00% MEM=46.3MiB / 7.647GiB
+maintidoc-backend-1 CPU=0.23% MEM=2.34GiB / 7.647GiB
+maintidoc-postgres-1 CPU=0.00% MEM=52.15MiB / 7.647GiB
+
+NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL 
+
+
+===== DEBUT =====
+maintidoc-telegram-1 CPU=0.00% MEM=46.34MiB / 7.647GiB
+maintidoc-backend-1 CPU=0.26% MEM=2.395GiB / 7.647GiB
+maintidoc-postgres-1 CPU=0.00% MEM=52.27MiB / 7.647GiB
+
+NAME          ID              SIZE      PROCESSOR          CONTEXT    RUNNER      UNTIL              
+qwen2.5:3b    357c53fb659c    2.2 GB    62%/38% CPU/GPU    4096       llamacpp    3 minutes from now    
+
+
+===== FIN =====
+maintidoc-telegram-1 CPU=0.00% MEM=46.41MiB / 7.647GiB
+maintidoc-backend-1 CPU=0.38% MEM=2.41GiB / 7.647GiB
+maintidoc-postgres-1 CPU=0.01% MEM=55.25MiB / 7.647GiB
+
+NAME          ID              SIZE      PROCESSOR          CONTEXT    RUNNER      UNTIL              
+qwen2.5:3b    357c53fb659c    2.2 GB    62%/38% CPU/GPU    4096       llamacpp    4 minutes from now    
+

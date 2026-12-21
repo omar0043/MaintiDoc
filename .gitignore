@@ -16,3 +16,6 @@ data/maintenance/
 dataset/*
 !dataset/resultats_evaluation.csv
 !dataset/MaintiDoc_methode_controle.txt
+
+preuve_evaluation_v4.zip
+README (1).md

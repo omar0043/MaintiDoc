@@ -1,0 +1,61 @@
+﻿id;categorie;scenario;route;code_attendu;code_obtenu;latence_secondes;resultat
+1;API;Route /;/;200;200;0.149;REUSSI
+2;API;Route /health;/health;200;200;0.035;REUSSI
+3;API;Route /docs;/docs;200;200;0.009;REUSSI
+4;API;Route /redoc;/redoc;200;200;0.011;REUSSI
+5;API;Route /openapi.json;/openapi.json;200;200;0.031;REUSSI
+6;API;Route /route-inexistante;/route-inexistante;404;404;0.009;REUSSI
+7;Consultation MCP;1001 - history - PUMP-001;/history/PUMP-001;200;200;3.201;REUSSI
+8;Consultation MCP;1001 - tickets - PUMP-001;/tickets/PUMP-001;200;200;2.827;REUSSI
+9;Consultation MCP;1001 - history - MOTOR-001;/history/MOTOR-001;200;200;2.53;REUSSI
+10;Consultation MCP;1001 - tickets - MOTOR-001;/tickets/MOTOR-001;200;200;2.992;REUSSI
+11;Consultation MCP;1001 - history - UNKNOWN-001;/history/UNKNOWN-001;403;403;0.01;REUSSI
+12;Consultation MCP;1001 - tickets - UNKNOWN-001;/tickets/UNKNOWN-001;403;403;0.011;REUSSI
+13;Consultation MCP;1002 - history - PUMP-001;/history/PUMP-001;200;200;4.001;REUSSI
+14;Consultation MCP;1002 - tickets - PUMP-001;/tickets/PUMP-001;200;200;3.222;REUSSI
+15;Consultation MCP;1002 - history - MOTOR-001;/history/MOTOR-001;403;403;0.014;REUSSI
+16;Consultation MCP;1002 - tickets - MOTOR-001;/tickets/MOTOR-001;403;403;0.01;REUSSI
+17;Consultation MCP;1002 - history - UNKNOWN-001;/history/UNKNOWN-001;403;403;0.011;REUSSI
+18;Consultation MCP;1002 - tickets - UNKNOWN-001;/tickets/UNKNOWN-001;403;403;0.012;REUSSI
+19;Consultation MCP;1003 - history - PUMP-001;/history/PUMP-001;403;403;0.014;REUSSI
+20;Consultation MCP;1003 - tickets - PUMP-001;/tickets/PUMP-001;403;403;0.013;REUSSI
+21;Consultation MCP;1003 - history - MOTOR-001;/history/MOTOR-001;200;200;2.771;REUSSI
+22;Consultation MCP;1003 - tickets - MOTOR-001;/tickets/MOTOR-001;200;200;2.723;REUSSI
+23;Consultation MCP;1003 - history - UNKNOWN-001;/history/UNKNOWN-001;403;403;0.011;REUSSI
+24;Consultation MCP;1003 - tickets - UNKNOWN-001;/tickets/UNKNOWN-001;403;403;0.013;REUSSI
+25;Consultation MCP;1004 - history - PUMP-001;/history/PUMP-001;200;200;2.517;REUSSI
+26;Consultation MCP;1004 - tickets - PUMP-001;/tickets/PUMP-001;200;200;2.786;REUSSI
+27;Consultation MCP;1004 - history - MOTOR-001;/history/MOTOR-001;200;200;2.154;REUSSI
+28;Consultation MCP;1004 - tickets - MOTOR-001;/tickets/MOTOR-001;200;200;2.008;REUSSI
+29;Consultation MCP;1004 - history - UNKNOWN-001;/history/UNKNOWN-001;403;403;0.012;REUSSI
+30;Consultation MCP;1004 - tickets - UNKNOWN-001;/tickets/UNKNOWN-001;403;403;0.014;REUSSI
+31;Authentification;Cle absente - /me;/me;401;401;0.012;REUSSI
+32;Authentification;Cle invalide - /me;/me;401;401;0.015;REUSSI
+33;Authentification;Identite absente - /me;/me;401;401;0.012;REUSSI
+34;Authentification;Utilisateur inconnu - /me;/me;403;403;0.02;REUSSI
+35;Authentification;Identite invalide - /me;/me;401;401;0.075;REUSSI
+36;Authentification;Role non autorise - /me;/me;403;403;0.013;REUSSI
+37;Authentification;Cle absente - /history/PUMP-001;/history/PUMP-001;401;401;0.063;REUSSI
+38;Authentification;Cle invalide - /history/PUMP-001;/history/PUMP-001;401;401;0.014;REUSSI
+39;Authentification;Identite absente - /history/PUMP-001;/history/PUMP-001;401;401;0.016;REUSSI
+40;Authentification;Utilisateur inconnu - /history/PUMP-001;/history/PUMP-001;403;403;0.02;REUSSI
+41;Authentification;Identite invalide - /history/PUMP-001;/history/PUMP-001;401;401;0.027;REUSSI
+42;Authentification;Role non autorise - /history/PUMP-001;/history/PUMP-001;403;403;0.011;REUSSI
+43;Authentification;Cle absente - /tickets/PUMP-001;/tickets/PUMP-001;401;401;0.011;REUSSI
+44;Authentification;Cle invalide - /tickets/PUMP-001;/tickets/PUMP-001;401;401;0.014;REUSSI
+45;Authentification;Identite absente - /tickets/PUMP-001;/tickets/PUMP-001;401;401;0.129;REUSSI
+46;Authentification;Utilisateur inconnu - /tickets/PUMP-001;/tickets/PUMP-001;403;403;0.018;REUSSI
+47;Authentification;Identite invalide - /tickets/PUMP-001;/tickets/PUMP-001;401;401;0.013;REUSSI
+48;Authentification;Role non autorise - /tickets/PUMP-001;/tickets/PUMP-001;403;403;0.038;REUSSI
+49;Authentification;Cle absente - /drafts;/drafts;401;401;0.021;REUSSI
+50;Authentification;Cle invalide - /drafts;/drafts;401;401;0.012;REUSSI
+51;Authentification;Identite absente - /drafts;/drafts;401;401;0.016;REUSSI
+52;Authentification;Utilisateur inconnu - /drafts;/drafts;403;403;0.012;REUSSI
+53;Authentification;Identite invalide - /drafts;/drafts;401;401;0.017;REUSSI
+54;Authentification;Role non autorise - /drafts;/drafts;403;403;0.011;REUSSI
+55;Authentification;Cle absente - /ask;/ask;401;401;0.022;REUSSI
+56;Authentification;Cle invalide - /ask;/ask;401;401;0.012;REUSSI
+57;Authentification;Identite absente - /ask;/ask;401;401;0.024;REUSSI
+58;Authentification;Utilisateur inconnu - /ask;/ask;403;403;0.014;REUSSI
+59;Authentification;Identite invalide - /ask;/ask;401;401;0.011;REUSSI
+60;Authentification;Role non autorise - /ask;/ask;403;403;0.012;REUSSI

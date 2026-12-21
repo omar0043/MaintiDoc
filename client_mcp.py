@@ -12,7 +12,8 @@ from mcp.client.stdio import stdio_client
 BASE = Path(__file__).resolve().parent
 
 
-def parametres_serveur():
+
+def parametres_serveur(identite=None):
 
     variables = [
         "MAINTIDOC_USER_ID",
@@ -21,15 +22,28 @@ def parametres_serveur():
         "MAINTIDOC_APPROVAL_SECRET"
     ]
 
+    environnement = {
+        cle: os.environ[cle]
+        for cle in variables
+        if cle in os.environ
+    }
+
+    if identite is not None:
+
+        environnement.update({
+            "MAINTIDOC_USER_ID": identite["user_id"],
+            "MAINTIDOC_ROLE": identite["role"],
+            "MAINTIDOC_EQUIPMENT_IDS": ",".join(
+                identite["equipements"]
+            )
+        })
+
     return StdioServerParameters(
         command=sys.executable,
         args=[str(BASE / "serveur_mcp.py")],
-        env={
-            cle: os.environ[cle]
-            for cle in variables
-            if cle in os.environ
-        }
+        env=environnement
     )
+
 
 
 async def lister_outils():
@@ -52,10 +66,9 @@ async def lister_outils():
             ]
 
 
-async def appeler_outil(nom, arguments):
-
+async def appeler_outil(nom, arguments, identite=None):
     async with stdio_client(
-        parametres_serveur()
+        parametres_serveur(identite)
     ) as (lecture, ecriture):
 
         async with ClientSession(
